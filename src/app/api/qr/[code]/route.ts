@@ -10,6 +10,8 @@ import { appUrl } from '@/lib/utils'
  * Der QR-Code zeigt auf den Kurzlink /r/{code}?src=qr (anonymes Tracking).
  * Mit direct=1 fuehrt der Scan direkt zur externen Bewertungsseite statt
  * zum Funnel. Ist ein Organisations-Logo hochgeladen, wird es eingebettet.
+ * Mit raw=1 enthaelt der QR-Code die externe Bewertungs-URL selbst
+ * (z. B. Google) – ohne Umweg ueber unsere Domain, ohne Tracking, ohne Logo.
  */
 export async function GET(
   request: NextRequest,
@@ -23,15 +25,18 @@ export async function GET(
   if (!link) return new NextResponse('Nicht gefunden', { status: 404 })
 
   const size = Math.min(Number(request.nextUrl.searchParams.get('size') ?? 600), 2000)
-  const withLogo = request.nextUrl.searchParams.get('logo') !== '0'
+  const raw = request.nextUrl.searchParams.get('raw') === '1'
+  // Lange Google-URLs ergeben dichte QR-Codes – dort kein Logo einbetten
+  const withLogo = !raw && request.nextUrl.searchParams.get('logo') !== '0'
   const direct = request.nextUrl.searchParams.get('direct') === '1'
-  const target = appUrl(`/r/${code}?src=qr${direct ? '&direct=1' : ''}`)
+  const target = raw ? link.targetUrl : appUrl(`/r/${code}?src=qr${direct ? '&direct=1' : ''}`)
 
   let png = await QRCode.toBuffer(target, {
     type: 'png',
     width: size,
     margin: 2,
-    errorCorrectionLevel: 'H', // hohe Fehlerkorrektur, damit das Logo Platz hat
+    // hohe Fehlerkorrektur, damit das Logo Platz hat; bei raw reicht M (weniger dicht)
+    errorCorrectionLevel: raw ? 'M' : 'H',
     color: { dark: '#18181b', light: '#ffffff' },
   })
 

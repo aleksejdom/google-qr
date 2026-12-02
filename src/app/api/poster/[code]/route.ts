@@ -4,7 +4,10 @@ import QRCode from 'qrcode'
 import { prisma } from '@/lib/db'
 import { appUrl } from '@/lib/utils'
 
-/** A4-Poster mit QR-Code fuer den Aushang: /api/poster/{code}?direct=1 */
+/**
+ * A4-Poster mit QR-Code fuer den Aushang: /api/poster/{code}?direct=1
+ * Mit raw=1 enthaelt der QR-Code direkt die externe Bewertungs-URL (ohne Umweg).
+ */
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ code: string }> }
@@ -16,8 +19,11 @@ export async function GET(
   })
   if (!link) return new NextResponse('Nicht gefunden', { status: 404 })
 
-  const direct = new URL(request.url).searchParams.get('direct') === '1'
-  const qrPng = await QRCode.toBuffer(appUrl(`/r/${code}?src=qr${direct ? '&direct=1' : ''}`), {
+  const searchParams = new URL(request.url).searchParams
+  const raw = searchParams.get('raw') === '1'
+  const direct = searchParams.get('direct') === '1'
+  const qrTarget = raw ? link.targetUrl : appUrl(`/r/${code}?src=qr${direct ? '&direct=1' : ''}`)
+  const qrPng = await QRCode.toBuffer(qrTarget, {
     type: 'png',
     width: 900,
     margin: 1,
@@ -70,7 +76,8 @@ export async function GET(
     color: rgb(0.35, 0.35, 0.4),
   })
 
-  const url = appUrl(`/r/${code}`)
+  // Bei raw ist die Ziel-URL zu lang fuer eine Zeile – dann nur die Plattform nennen
+  const url = raw ? `${link.label} – Bewertung schreiben` : appUrl(`/r/${code}`)
   page.drawText(url, {
     x: (width - regular.widthOfTextAtSize(url, 11)) / 2,
     y: 60,
