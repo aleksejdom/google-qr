@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { LinkForm } from './link-form'
 import { CopyButton } from './copy-button'
+import { QuickGoogleQr } from '@/components/quick-google-qr'
 import { ArrowLeft, Trash2, FileText, Download } from 'lucide-react'
 
 export default async function LocationDetailPage({
@@ -129,6 +130,28 @@ export default async function LocationDetailPage({
                       </a>
                     </div>
                   </div>
+
+                  {/* Variante 3: QR-Code enthaelt direkt die Bewertungs-URL – ohne Umweg */}
+                  <div className="rounded-md border border-emerald-200 bg-emerald-50/50 p-3 dark:border-emerald-900 dark:bg-emerald-950/20">
+                    <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                      {link.label} pur · QR-Code oeffnet direkt die Bewertungsseite, ohne Umweg ueber diese
+                      Domain (kein Scan-Tracking)
+                    </p>
+                    <p className="mt-1 break-all font-mono text-xs">{link.targetUrl}</p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      <CopyButton text={link.targetUrl} label="Bewertungslink" />
+                      <a href={`/api/qr/${link.code}?size=1000&raw=1`} download={`qr-${link.platform.toLowerCase()}-pur-${link.code}.png`}>
+                        <Button variant="outline" size="sm">
+                          <Download className="h-4 w-4" /> QR PNG
+                        </Button>
+                      </a>
+                      <a href={`/api/poster/${link.code}?raw=1`} target="_blank">
+                        <Button variant="outline" size="sm">
+                          <FileText className="h-4 w-4" /> Poster PDF
+                        </Button>
+                      </a>
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
             )
@@ -170,6 +193,19 @@ export default async function LocationDetailPage({
           </Card>
         </div>
 
+        <div className="space-y-6">
+        <Card className="h-fit">
+          <CardHeader>
+            <CardTitle>Schnell: Google-QR</CardTitle>
+            <CardDescription>
+              Maps-Link teilen → QR-Code fuehrt direkt zur Google-Bewertung (ohne Umweg, wird nicht gespeichert)
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <QuickGoogleQr compact />
+          </CardContent>
+        </Card>
+
         <Card className="h-fit">
           <CardHeader>
             <CardTitle>Neuer Bewertungslink</CardTitle>
@@ -179,6 +215,7 @@ export default async function LocationDetailPage({
             <LinkForm locationId={location.id} />
           </CardContent>
         </Card>
+        </div>
       </div>
     </div>
   )

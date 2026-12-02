@@ -9,6 +9,7 @@ import {
   Settings,
   LogOut,
   Star,
+  QrCode,
 } from 'lucide-react'
 import { requireSession } from '@/lib/session'
 import { logoutAction } from '@/server/auth-actions'
@@ -17,6 +18,7 @@ import { Button } from '@/components/ui/button'
 const nav = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/locations', label: 'Standorte & QR', icon: MapPin },
+  { href: '/quick-qr', label: 'Google-QR', icon: QrCode },
   { href: '/campaigns', label: 'Kampagnen', icon: Megaphone },
   { href: '/contacts', label: 'Kontakte', icon: Users },
   { href: '/feedback', label: 'Feedback', icon: MessageSquare },
