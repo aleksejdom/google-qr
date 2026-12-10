@@ -10,6 +10,7 @@ import {
   LogOut,
   Star,
   QrCode,
+  Globe,
 } from 'lucide-react'
 import { requireSession } from '@/lib/session'
 import { logoutAction } from '@/server/auth-actions'
@@ -19,6 +20,7 @@ const nav = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/locations', label: 'Standorte & QR', icon: MapPin },
   { href: '/quick-qr', label: 'Google-QR', icon: QrCode },
+  { href: '/website-qr', label: 'Website-QR', icon: Globe },
   { href: '/campaigns', label: 'Kampagnen', icon: Megaphone },
   { href: '/contacts', label: 'Kontakte', icon: Users },
   { href: '/feedback', label: 'Feedback', icon: MessageSquare },
